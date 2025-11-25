@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shalini & Pritesh | Modern Invite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Updated Palette for High Contrast & Pop */
+            --color-bg: #fff5f5; /* Very light pink/white */
+            
+            /* Modern Deep Shades */
+            --color-primary-pop: #be123c; /* Rose 700 - Deep Raspberry */
+            --color-secondary-pop: #b45309; /* Amber 700 - Rich Gold */
+            --color-turmeric: #ffc107; /* Vibrant Turmeric Yellow */
+            --color-google-green: #34a853; /* Google Maps Green */
+            --color-wedding-teal: #00796b; /* Deep Rich Teal */
+            --color-royal-navy: #1e1b4b; /* Indigo 950 - Deep Royal Navy */
+            
+            --color-text-dark: #1a202c;
+            --color-text-muted: #4a5568;
+            
+            --radius-lg: 40px;
+            --radius-md: 24px;
+        }
+
+        body {
+            background-color: #fce7f3;
+            background-image: linear-gradient(135deg, #fce7f3 0%, #fff1f2 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-dark);
+        }
+
+        /* The Phone Frame / Main Container */
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 440px;
+            max-height: 850px;
+            background: #ffffff;
+            border-radius: 0; /* Full screen on mobile */
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        @media (min-width: 450px) {
+            #app-container {
+                height: 90vh;
+                border-radius: var(--radius-lg);
+                box-shadow: 0 25px 50px -12px rgba(190, 18, 60, 0.25);
+                border: 8px solid #fff;
+            }
+        }
+
+        /* Navigation Header */
+        .nav-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+        }
+
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            color: var(--color-primary-pop);
+            font-size: 1.2rem;
+            transition: transform 0.2s ease, background 0.2s;
+            cursor: pointer;
+            border: 1px solid rgba(190, 18, 60, 0.1);
+        }
+
+        .nav-btn:active { transform: scale(0.95); }
+        .nav-btn.disabled { opacity: 0.5; pointer-events: none; background: #f1f5f9; color: #94a3b8; }
+
+        .step-indicator {
+            background: var(--color-primary-pop);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(190, 18, 60, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        /* Card Stack */
+        #card-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .card.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            z-index: 10;
+        }
+        
+        .card.next { transform: translateX(100%); z-index: 11; opacity: 1; }
+        .card.prev { transform: translateX(-20%); opacity: 0.8; z-index: 5; filter: brightness(0.9); }
+
+        /* Card Sections */
+        .card-header-img {
+            height: 45%;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            border-bottom-left-radius: var(--radius-lg);
+            border-bottom-right-radius: var(--radius-lg);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .card-body {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            background: #fff;
+        }
+        .card-body::-webkit-scrollbar { display: none; }
+
+        /* Typography & Components */
+        .font-script { font-family: 'Great Vibes', cursive; }
+        
+        /* High Contrast Info Blocks */
+        .info-block {
+            background: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #f1f5f9;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .info-block:active { transform: scale(0.98); }
+        .info-block:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.08); border-color: #e2e8f0; }
+
+        .icon-circle {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            background: #fff1f2; /* Light Pink */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-primary-pop);
+            font-size: 1.3rem;
+            border: 2px solid #fce7f3;
+        }
+
+        .tag-pill {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #f1f5f9;
+            color: #64748b;
+            border-radius: 14px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .tag-pill.accent { background: #ffe4e6; color: var(--color-primary-pop); } /* High contrast pink */
+        .tag-pill.gold { background: #fef3c7; color: var(--color-secondary-pop); } /* High contrast gold */
+        .tag-pill.teal { background: #e0f2f1; color: var(--color-wedding-teal); } /* Added: Teal tag */
+
+        /* Specific Graphics */
+        .text-pop-primary { color: var(--color-primary-pop); }
+        .text-pop-secondary { color: var(--color-secondary-pop); }
+        
+        /* Headers now pop */
+        h1, h2, h3, h4 {
+            color: #1a202c; /* Almost black for better readability */
+        }
+        
+        .header-accent {
+            color: var(--color-primary-pop);
+            font-weight: 800;
+        }
+
+        /* Animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        .pulse-btn {
+            animation: pulse-soft 2s infinite;
+        }
+        @keyframes pulse-soft {
+            0% { box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(190, 18, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(190, 18, 60, 0); }
+        }
+
+        /* RSVP Link Styling */
+        .rsvp-link {
+            transition: all 0.3s ease;
+            display: block;
+        }
+        .rsvp-link:hover .icon-circle {
+            background-color: #25D366; /* WhatsApp Green */
+            color: white;
+            border-color: #25D366;
+            transform: scale(1.1);
+        }
+        .rsvp-link:hover p {
+            color: #25D366;
+        }
+
+        /* Custom Color Utilities */
+        .bg-primary-pop { background-color: var(--color-primary-pop); }
+        .text-turmeric-700 { color: #b45309; } /* A darker turmeric for text */
+        .bg-turmeric-100 { background-color: #fff8e1; } /* A light turmeric background */
+        .bg-turmeric-500 { background-color: var(--color-turmeric); }
+        .bg-turmeric-deep { background-color: #d97706; } /* Added: Deep Turmeric */
+        .ring-turmeric-100 { --tw-ring-color: #fff8e1; }
+        .bg-google-green { background-color: var(--color-google-green); }
+        .bg-wedding-teal { background-color: var(--color-wedding-teal); }
+        .bg-royal-navy { background-color: var(--color-royal-navy); } /* Added: Royal Navy */
+        .icon-circle.teal { background: #e0f2f1; color: var(--color-wedding-teal); border-color: #b2dfdb; } /* Added: Teal icon circle */
+        .icon-circle.navy { background: #e0e7ff; color: var(--color-royal-navy); border-color: #c7d2fe; } /* Added: Navy icon circle */
+        .tag-pill.navy { background: #e0e7ff; color: var(--color-royal-navy); } /* Added: Navy tag */
+
+        /* Scroll Hint Animation */
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px; /* Adjusted to sit nicely at the bottom */
+            left: 50%;
+            transform: translateX(-50%);
+            /* Removed default animation here */
+            opacity: 0; /* Start hidden */
+            pointer-events: none;
+            z-index: 30; /* Higher than card body */
+            font-size: 1.5rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Class to trigger animation on demand */
+        .scroll-hint.play-animation {
+            /* Changed duration to 1s for both bounce and fadeOut */
+            animation: bounce 1s infinite, fadeOut 1s forwards;
+            visibility: visible;
+        }
+
+        @keyframes fadeOut {
+            0%, 60% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- Persistent Navigation Header -->
+        <div class="nav-header">
+            <button class="nav-btn" id="btn-prev" onclick="changeCard(-1)">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="step-indicator" id="step-indicator">
+                Day 1
+            </div>
+            <button class="nav-btn pulse-btn" id="btn-next" onclick="changeCard(1)">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div id="card-stack">
+
+            <!-- CARD 1: Cover / Invocation -->
+            <div class="card active" id="card-1">
+                <!-- Header Section (Maroon) -->
+                <div class="card-header-img flex flex-col items-center justify-center bg-primary-pop relative overflow-hidden" style="height: 45%;">
+                    <!-- SVG Pattern Background -->
+                    <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+                    
+                    <div class="text-center z-10 fade-up px-4 pt-4">
+                        <!-- Ganesh SVG Icon -->
+                        <div class="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-white/20 p-4 backdrop-blur-sm">
+                             <svg viewBox="0 0 100 100" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M50,15 C55,15 58,18 58,22 C58,25 56,28 54,30 C65,30 72,38 72,50 C72,58 68,65 60,68 C62,72 65,75 70,75 C72,75 74,74 74,74 C74,74 76,82 68,84 C60,86 54,82 50,78 C46,82 40,86 32,84 C24,82 26,74 26,74 C26,74 28,75 30,75 C35,75 38,72 40,68 C32,65 28,58 28,50 C28,38 35,30 46,30 C44,28 42,25 42,22 C42,18 45,15 50,15 Z M50,35 C42,35 38,42 38,50 C38,58 42,65 50,65 C58,65 62,58 62,50 C62,42 58,35 50,35 Z M50,40 C52,40 53,41 53,42 C53,44 52,45 50,45 C48,45 47,44 47,42 C47,41 48,40 50,40 Z" />
+                                <circle cx="50" cy="10" r="3" fill="#ffffff"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-base uppercase tracking-[0.2em] font-bold text-white font-nunito mt-2 text-shadow">|| श्री गणेशाय नमः ||</h2>
+                        <p class="text-white/80 text-[10px] uppercase tracking-widest mt-1">Wedding Invitation</p>
+                    </div>
+                </div>
+
+                <!-- Body Section (White) -->
+                <div class="card-body bg-white relative -mt-8 rounded-t-[35px] z-10 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] pt-10 px-6 flex flex-col justify-start">
+                    
+                    <div class="text-center">
+                        <span class="tag-pill accent fade-up delay-1 mb-4 shadow-sm">Shubh Vivah</span>
+                        
+                        <div class="mt-4 mb-6">
+                            <h1 class="font-script text-6xl header-accent fade-up delay-1 leading-none text-pop-primary">
+                                Pritesh
+                            </h1>
+                            <div class="my-3 flex items-center justify-center gap-4 fade-up delay-2">
+                                <div class="h-px bg-gray-200 w-12"></div>
+                                <span class="text-lg text-gray-400 font-serif italic font-medium">weds</span>
+                                <div class="h-px bg-gray-200 w-12"></div>
+                            </div>
+                            <h1 class="font-script text-6xl header-accent fade-up delay-2 leading-none text-pop-primary">
+                                Shalini
+                            </h1>
+                        </div>
+
+                        <p class="text-gray-600 font-medium text-sm px-4 leading-relaxed fade-up delay-3">
+                            With the blessings of our ancestors, the <strong>Baranwal Family</strong> cordially invites you to grace the auspicious marriage ceremony of their children.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 mx-auto w-full fade-up delay-3">
+                        <div class="info-block items-center border-l-4 border-l-rose-600 py-4 px-5 bg-rose-50/30">
+                            <div class="icon-circle w-10 h-10 min-w-[2.5rem] bg-rose-100 text-rose-600 border-none">
+                                <i class="fas fa-calendar-alt text-base"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-gray-900 uppercase tracking-wide">Save the Date</h4>
+                                <p class="text-base font-bold text-pop-primary mt-0.5">February 20th, 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scroll Hint for Card 1 -->
+                <div class="scroll-hint">
+                    <i class="fas fa-chevron-down text-pop-primary"></i>
+                </div>
+            </div>
+
+            <!-- CARD 2: Main Ceremony (Groom/Bride) -->
+            <div class="card next" id="card-2">
+                <div class="card-header-img relative bg-red-50" style="height: 40%;">
+                    <img src="" class="w-full h-full object-cover opacity-90 data-image" data-image-key="HEADER_IMAGE_URL" alt="Couple Hands">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">
+                        <div class="text-white fade-up w-full">
+                            <h3 class="font-bold text-2xl">The Union</h3>
+                            <div class="w-10 h-1 bg-rose-500 rounded mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body bg-white relative -mt-6 rounded-t-[30px] z-10 pt-8">
+                    
+                    <!-- Inviting Parents Section -->
+                    <div class="text-center mb-6 fade-up">
+                        <p class="font-bold text-gray-800 text-sm">Smt. Doli Baranwal & Sri. Suresh Kumar</p>
+                        <p class="text-xs text-gray-500 mt-1 px-4 leading-relaxed">
+                            Request the honor of your gracious presence at the auspicious marriage of their son
+                        </p>
+                    </div>
+
+                    <!-- Groom Block -->
+                    <div class="info-block fade-up delay-1 mb-0 border-l-4 border-blue-500">
+                        <div class="icon-circle bg-blue-50 text-blue-600 border-blue-100 w-10 h-10 min-w-[2.5rem]">
+                            <i class="fas fa-male text-lg"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-xl text-gray-900 font-script">Pritesh Ranjan</h3>
+                            <p class="text-[10px] text-gray-500 font-bold mt-1">S/o Smt. Doli Baranwal & Sri. Suresh Kumar</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5 leading-tight">Grandson of Late <span class="data-fill font-bold" data-key="GRANDFATHER_GROOM"></span> & Smt. <span class="data-fill font-bold" data-key="GRANDMOTHER_GROOM"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Decorative Divider -->
+                    <div class="flex justify-center -my-3 relative z-20 fade-up delay-2">
+                        <div class="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-gray-400 text-[10px] border border-gray-100">
+                            <i class="fas fa-heart text-rose-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- Bride Block -->
+                    <div class="info-block fade-up delay-2 mt-0 border-l-4 border-rose-500">
+                        <div class="icon-circle bg-rose-50 text-rose-600 border-rose-100 w-10 h-10 min-w-[2.5rem]">
+                            <i class="fas fa-female text-lg"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-xl text-gray-900 font-script">Shalini</h3>
+                            <p class="text-[10px] text-gray-400 mt-1 leading-tight">Granddaughter of Late <span class="data-fill font-bold" data-key="GRANDFATHER_BRIDE"></span> & Smt. <span class="data-fill font-bold" data-key="GRANDMOTHER_BRIDE"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Venue Footer -->
+                    <div class="text-center mt-6 fade-up delay-3 pb-4">
+                        <p class="text-xs font-bold text-rose-600 uppercase tracking-widest mb-1">On Friday, 20th February 2026</p>
+                        <p class="text-sm text-gray-600">At <span class="data-fill font-bold" data-key="WEDDING_VENUE_NAME"></span>, Kolkata</p>
+                    </div>
+                </div>
+
+                <!-- Scroll Hint for Card 2 -->
+                <div class="scroll-hint">
+                    <i class="fas fa-chevron-down text-rose-600"></i>
+                </div>
+            </div>
+
+            <!-- CARD 3: Timeline -->
+            <div class="card next" id="card-3">
+                <div class="card-header-img bg-turmeric-deep flex flex-col justify-end p-6 pb-10 relative overflow-hidden">
+                     <div class="absolute -right-10 -top-10 w-40 h-40 bg-turmeric-500 rounded-full opacity-10"></div>
+                     <div class="absolute -left-10 top-20 w-20 h-20 bg-turmeric-500 rounded-full opacity-20"></div>
+                    <span class="tag-pill gold w-max fade-up shadow-sm">Itinerary</span>
+                    <h2 class="text-3xl font-extrabold text-white mt-2 fade-up delay-1">Mangal Karyakram</h2>
+                    <p class="text-white/80 font-medium text-sm fade-up delay-1">Celebrations of Love & Tradition</p>
+                </div>
+
+                <div class="card-body bg-white relative -mt-6 rounded-t-[30px] z-10 shadow-lg">
+                    
+                    <!-- Day 1 -->
+                    <div class="mb-6 fade-up delay-1">
+                        <h4 class="font-black text-gray-800 mb-4 flex items-center gap-2 text-lg">
+                            <span class="w-3 h-3 bg-turmeric-500 rounded-full ring-4 ring-turmeric-100"></span>
+                            Thursday, 19th Feb
+                        </h4>
+                        
+                        <div class="pl-5 border-l-2 border-dashed border-gray-200 space-y-4">
+                            <div class="flex gap-4 items-center group">
+                                <div class="bg-turmeric-100 text-turmeric-700 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shadow-sm group-hover:bg-turmeric-500 group-hover:text-white transition-colors">11:00 AM</div>
+                                <div class="text-sm font-bold text-gray-700">Haldi Ceremony</div>
+                            </div>
+                            <div class="flex gap-4 items-center group">
+                                <div class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shadow-sm group-hover:bg-emerald-500 group-hover:text-white transition-colors">04:00 PM</div>
+                                <div class="text-sm font-bold text-gray-700">Mehendi Rasam</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 2 -->
+                    <div class="fade-up delay-2">
+                        <h4 class="font-black text-gray-800 mb-4 flex items-center gap-2 text-lg">
+                            <span class="w-3 h-3 bg-rose-600 rounded-full ring-4 ring-rose-100"></span>
+                            Friday, 20th Feb
+                        </h4>
+                        
+                        <div class="pl-5 border-l-2 border-dashed border-gray-200 space-y-3">
+                             <div class="info-block p-4 mb-0 border-l-4 border-l-rose-600 bg-rose-50/50">
+                                <div>
+                                    <div class="text-xs font-black text-rose-600 mb-1 tracking-wider">MAIN EVENT</div>
+                                    <h5 class="font-bold text-xl text-gray-900">Shubha Vivah</h5>
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        <span class="bg-white px-2 py-1 rounded text-[10px] font-bold text-gray-600 shadow-sm border border-gray-100">Baraat 7PM</span>
+                                        <span class="bg-white px-2 py-1 rounded text-[10px] font-bold text-gray-600 shadow-sm border border-gray-100">Jaimala 8:30PM</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Scroll Hint for Card 3 (Moved outside card-body for consistent positioning) -->
+                <div class="scroll-hint">
+                    <i class="fas fa-chevron-down text-turmeric-700"></i>
+                </div>
+            </div>
+
+            <!-- CARD 4: Venue & RSVP -->
+            <div class="card next" id="card-4">
+                <!-- Changed background to Royal Navy to contrast with Pink Indicator -->
+                <div class="card-header-img bg-royal-navy flex flex-col items-center justify-center relative overflow-hidden">
+                    
+                    <!-- Decorative Pattern -->
+                    <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+
+                    <div class="text-center z-10 p-6 fade-up flex flex-col items-center">
+                         <div class="w-20 h-20 bg-white/10 rounded-2xl shadow-xl flex items-center justify-center text-3xl text-white mb-4 border border-white/10 mx-auto backdrop-blur-sm">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h2 class="text-4xl font-extrabold text-white">The Venue</h2>
+                        <p class="text-white/70 text-sm mt-2 font-medium">Get Ready to Celebrate</p>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    
+                    <!-- Date & Countdown Section (Moved to Top) -->
+                    <div class="text-center mb-6 fade-up delay-1 pt-4">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Mark Your Calendar</p>
+                        
+                        <!-- Clickable Calendar Date -->
+                        <div onclick="downloadICS()" class="cursor-pointer group relative inline-block">
+                            <p class="text-lg font-bold text-indigo-900 data-fill mb-1 group-hover:text-rose-600 transition-colors" data-key="WEDDING_DATE">Date</p>
+                            <p class="text-[10px] text-gray-400 mb-3 group-hover:text-rose-500"><i class="far fa-calendar-plus mr-1"></i>Tap to Add to Calendar</p>
+                        </div>
+                        
+                        <div class="inline-block bg-indigo-50 text-indigo-900 px-6 py-2 rounded-full border border-indigo-100 shadow-sm">
+                            <span class="font-extrabold text-xl" id="countdown-timer">00</span>
+                            <span class="text-xs font-bold uppercase ml-1">Days to Go</span>
+                        </div>
+                    </div>
+
+                    <!-- Venue/Location Info Block -->
+                    <div class="info-block flex-col items-start gap-2 fade-up delay-2 border-l-4 border-indigo-900">
+                        <span class="tag-pill navy">Location</span>
+                        <h3 class="font-bold text-2xl text-gray-900 data-fill" data-key="WEDDING_VENUE_NAME">Venue Name</h3>
+                        <p class="text-sm font-medium text-gray-600 leading-relaxed data-fill" data-key="WEDDING_VENUE_ADDRESS">Address line here</p>
+                        
+                        <!-- Added data-link class and data-link-key attribute -->
+                        <a href="#" class="data-link mt-3 w-full text-center py-3 bg-gray-900 text-white rounded-xl text-sm font-bold shadow-lg hover:bg-gray-800 transition transform active:scale-95 flex items-center justify-center gap-2" data-link-key="WEDDING_VENUE_MAP_LINK">
+                            <span>Open in Maps</span> <i class="fas fa-external-link-alt text-xs"></i>
+                        </a>
+                    </div>
+
+                    <div class="mt-4 border-t border-dashed border-gray-200 pt-6 text-center fade-up delay-3">
+                        <!-- Renamed from RSVP to Darshanabhilashi -->
+                        <p class="text-xs font-black uppercase tracking-widest text-gray-400 mb-4">Darshanabhilashi</p>
+                        <div class="flex justify-center gap-6">
+                            
+                            <!-- Only Suresh is kept here -->
+                            <a href="#" class="rsvp-link text-center group" data-phone-key="RSVP_PHONE_2">
+                                <div class="icon-circle navy mx-auto mb-2 shadow-sm transition-transform duration-300">
+                                    <i class="fab fa-whatsapp text-xl"></i>
+                                </div>
+                                <p class="text-xs font-bold text-gray-700 group-hover:text-indigo-900 transition-colors data-fill" data-key="RSVP_NAME_2">Name 2</p>
+                                <p class="text-[10px] text-gray-400 mt-1">Click to Chat</p>
+                            </a>
+
+                        </div>
+                        <p class="text-xs text-gray-400 font-medium italic mt-6">Eagerly awaiting your presence...</p>
+                    </div>
+
+                </div>
+
+                <!-- Scroll Hint for Card 4 -->
+                <div class="scroll-hint">
+                    <i class="fas fa-chevron-down text-indigo-900"></i>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. JSON DATA CONFIGURATION ---
+        const weddingData = {
+            // -- Names --
+            BRIDE_NAME: "Shalini",
+            GROOM_NAME: "Pritesh",
+            GROOM_FULL_NAME: "Pritesh Ranjan",
+            
+            // -- Parents --
+            GROOM_PARENTS: "Smt. Doli Baranwal & Sri. Suresh Kumar",
+            BRIDE_PARENTS: "Smt. Laxmi & Sri. Manish Baranwal",
+            
+            // -- Grandparents --
+            GRANDFATHER_BRIDE: "Sri Ram Baranwal",
+            GRANDMOTHER_BRIDE: "Kaushalya Devi",
+            GRANDFATHER_GROOM: "Sri Krishna Lal Baranwal",
+            GRANDMOTHER_GROOM: "Radha Devi",
+            
+            // -- Family & Dates --
+            FAMILY_NAME: "Baranwal Family",
+            WEDDING_DATE: "Friday, 20th February 2026",
+            SAVE_THE_DATE: "February 20th, 2026",
+
+            // -- Venue --
+            WEDDING_VENUE_NAME: "The Oberoi Grand",
+            WEDDING_VENUE_ADDRESS: "15, Jawaharlal Nehru Road, Kolkata",
+            WEDDING_VENUE_MAP_LINK: "https://www.google.com/maps/search/?api=1&query=The+Oberoi+Grand+Kolkata", // Added Map Link
+            
+            // -- Calendar Data (YYYYMMDD Format for simpler logic) --
+            ICS_START_DATE: "20260220T000000", 
+            ICS_END_DATE: "20260221T000000",
+            
+            // -- RSVP --
+            RSVP_NAME_1: "Ramesh B.",
+            RSVP_PHONE_1: "919876543210", 
+            RSVP_NAME_2: "Suresh Kumar",
+            RSVP_PHONE_2: "8981448901",
+            
+            // -- Images --
+            // This is the photo for Card 2 Header
+            HEADER_IMAGE_URL: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+        };
+
+        // --- 2. DATA INJECTION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Text Content Injection
+            const elements = document.querySelectorAll('.data-fill');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (weddingData[key]) {
+                    el.textContent = weddingData[key];
+                }
+            });
+
+            // Image Injection
+            const imageElements = document.querySelectorAll('.data-image');
+            imageElements.forEach(el => {
+                const key = el.getAttribute('data-image-key');
+                if (weddingData[key]) {
+                    el.src = weddingData[key];
+                }
+            });
+
+            // Link Injection (New logic for generic links like Maps)
+            const linkElements = document.querySelectorAll('.data-link');
+            linkElements.forEach(el => {
+                const key = el.getAttribute('data-link-key');
+                if (weddingData[key]) {
+                    el.href = weddingData[key];
+                    el.target = "_blank";
+                }
+            });
+
+            // WhatsApp Link Injection
+            const rsvpLinks = document.querySelectorAll('.rsvp-link');
+            rsvpLinks.forEach(link => {
+                const phoneKey = link.getAttribute('data-phone-key');
+                const phoneNumber = weddingData[phoneKey];
+                if(phoneNumber) {
+                    // Create WhatsApp Link: https://wa.me/NUMBER
+                    // Also parameterize the bride and groom names in the message
+                    const msg = `Hi, I would like to RSVP for the wedding of ${weddingData.BRIDE_NAME} & ${weddingData.GROOM_NAME}.`;
+                    link.href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(msg)}`;
+                    link.target = "_blank"; 
+                }
+            });
+            
+            // Countdown Timer Logic
+            updateCountdown();
+            setInterval(updateCountdown, 1000 * 60 * 60); // Update every hour
+
+            updateUI();
+        });
+
+        function updateCountdown() {
+            // Parse the date string "Friday, 20th February 2026" is not directly parseable by Date() usually, 
+            // so we use the simpler format stored in SAVE_THE_DATE or parse specifically. 
+            // Ideally, we use a standard format in the JSON or parse the string manually.
+            // Let's rely on SAVE_THE_DATE "February 20th, 2026" -> Remove "th", "st", "nd", "rd" for better parsing or assume standard format.
+            // A safer way is to store a standard ISO date string in the JSON or just construct it here.
+            
+            const targetDateStr = "February 20, 2026"; // Explicit standard format for safety
+            const targetDate = new Date(targetDateStr).getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                document.getElementById("countdown-timer").innerText = "0";
+            } else {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                document.getElementById("countdown-timer").innerText = days;
+            }
+        }
+
+        // --- CALENDAR INVITE GENERATOR ---
+        function downloadICS() {
+            const title = `Wedding: ${weddingData.BRIDE_NAME} & ${weddingData.GROOM_NAME}`;
+            const place = weddingData.WEDDING_VENUE_NAME;
+            const begin = weddingData.ICS_START_DATE;
+            const end = weddingData.ICS_END_DATE;
+            const description = `We cordially invite you to share in the joy and celebration of the union of ${weddingData.BRIDE_NAME} and ${weddingData.GROOM_NAME}. Location: ${weddingData.WEDDING_VENUE_ADDRESS}`;
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'BEGIN:VEVENT',
+                `DTSTART:${begin}`,
+                `DTEND:${end}`,
+                `SUMMARY:${title}`,
+                `DESCRIPTION:${description}`,
+                `LOCATION:${place}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', 'wedding_invite.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- 3. SLIDER LOGIC ---
+        let currentIndex = 0;
+        const totalCards = 4;
+        const cardIds = ['card-1', 'card-2', 'card-3', 'card-4'];
+        
+        // Touch State
+        let startX = 0;
+        let isDragging = false;
+        const stack = document.getElementById('card-stack');
+
+        function updateUI() {
+            // Update Cards
+            cardIds.forEach((id, index) => {
+                const el = document.getElementById(id);
+                el.classList.remove('active', 'prev', 'next');
+                
+                // Get the scroll hint element for this card
+                const hint = el.querySelector('.scroll-hint');
+
+                if (index === currentIndex) {
+                    el.classList.add('active');
+                    
+                    // Reset text animations by forcing reflow
+                    const content = el.querySelectorAll('.fade-up');
+                    content.forEach(c => {
+                        c.style.animation = 'none';
+                        c.offsetHeight; /* trigger reflow */
+                        c.style.animation = null; 
+                    });
+
+                    // Reset and Re-trigger Scroll Hint Animation
+                    if (hint) {
+                        hint.classList.remove('play-animation');
+                        void hint.offsetWidth; // Trigger reflow to restart animation
+                        hint.classList.add('play-animation');
+                    }
+
+                } else if (index < currentIndex) {
+                    el.classList.add('prev');
+                    // Hide hint on inactive cards
+                    if (hint) hint.classList.remove('play-animation');
+                } else {
+                    el.classList.add('next');
+                    // Hide hint on inactive cards
+                    if (hint) hint.classList.remove('play-animation');
+                }
+            });
+
+            // Update Header Indicator
+            const indicator = document.getElementById('step-indicator');
+            const labels = ["The Invite", "The Couple", "Timeline", "Venue"];
+            indicator.textContent = labels[currentIndex]; 
+
+            // Update Buttons
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
+            
+            if(currentIndex === 0) prevBtn.classList.add('disabled');
+            else prevBtn.classList.remove('disabled');
+
+            if(currentIndex === totalCards - 1) nextBtn.classList.add('disabled');
+            else nextBtn.classList.remove('disabled');
+        }
+
+        function changeCard(direction) {
+            const newIndex = currentIndex + direction;
+            if (newIndex >= 0 && newIndex < totalCards) {
+                currentIndex = newIndex;
+                updateUI();
+            }
+        }
+
+        // --- 4. TOUCH EVENTS (Horizontal Swipe) ---
+        stack.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+        }, { passive: true });
+
+        stack.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            const endX = e.changedTouches[0].clientX;
+            const diff = startX - endX;
+
+            if (Math.abs(diff) > 50) { // Threshold
+                if (diff > 0) {
+                    // Swipe Left -> Next
+                    changeCard(1);
+                } else {
+                    // Swipe Right -> Prev
+                    changeCard(-1);
+                }
+            }
+            isDragging = false;
+        });
+
+    </script>
+</body>
+</html>
